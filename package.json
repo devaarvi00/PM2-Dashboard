@@ -1,0 +1,18 @@
+{
+  "name": "pm2-dashboard-express",
+  "version": "1.0.0",
+  "description": "Server-rendered PM2 dashboard: process restart/control and deploy log viewer (Express + EJS)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["pm2", "dashboard", "logs", "process-manager", "express"],
+  "author": "devaarvi00",
+  "license": "ISC",
+  "dependencies": {
+    "ejs": "^6.0.1",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "pm2": "^7.0.3"
+  }
+}

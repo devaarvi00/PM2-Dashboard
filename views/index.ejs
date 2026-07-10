@@ -1,0 +1,50 @@
+<%- include('partials/head', { title: 'PM2 Dashboard - Processes', auto: auto }) %>
+<%- include('partials/topbar', { auto: auto, autoToggleUrl: auto ? '/?auto=off' : '/', flash: flash, flashError: flashError }) %>
+
+<main class="container">
+  <h2 class="pagetitle">Processes <span class="muted">(<%= processes.length %>)</span></h2>
+
+  <% if (processes.length === 0) { %>
+    <p class="empty">No PM2 processes found.</p>
+  <% } else { %>
+  <table class="proctable">
+    <thead>
+      <tr><th>ID</th><th>Name</th><th>Status</th><th>CPU</th><th>Memory</th><th>↺</th><th>Uptime</th><th>Mode</th><th class="right">Actions</th></tr>
+    </thead>
+    <tbody>
+      <% for (const p of processes) { %>
+      <tr>
+        <td class="muted"><%= p.pm_id %></td>
+        <td><a class="procname" href="/process/<%= p.pm_id %>"><%= p.name %></a></td>
+        <td><span class="badge <%= p.status %>"><%= p.status %></span></td>
+        <td><%= p.cpu %>%</td>
+        <td><%= fmtBytes(p.memory) %></td>
+        <td><%= p.restarts %></td>
+        <td><%= fmtUptime(p.uptimeMs) %></td>
+        <td class="muted"><%= p.mode.replace('_mode', '') %></td>
+        <td class="right actions">
+          <form method="post" action="/process/<%= p.pm_id %>/action" onsubmit="return confirm('Restart <%= p.name %>?')">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="cmd" value="restart"><input type="hidden" name="back" value="list">
+            <button class="btn small" <%= p.status === 'online' ? '' : 'disabled' %>>Restart</button>
+          </form>
+          <% if (p.status === 'online') { %>
+          <form method="post" action="/process/<%= p.pm_id %>/action" onsubmit="return confirm('Stop <%= p.name %>?')">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="cmd" value="stop"><input type="hidden" name="back" value="list">
+            <button class="btn small danger">Stop</button>
+          </form>
+          <% } else { %>
+          <form method="post" action="/process/<%= p.pm_id %>/action">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="cmd" value="start"><input type="hidden" name="back" value="list">
+            <button class="btn small primary">Start</button>
+          </form>
+          <% } %>
+          <a class="btn small" href="/process/<%= p.pm_id %>">Logs</a>
+        </td>
+      </tr>
+      <% } %>
+    </tbody>
+  </table>
+  <% } %>
+</main>
+</body>
+</html>

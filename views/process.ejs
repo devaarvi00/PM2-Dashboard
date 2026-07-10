@@ -1,0 +1,77 @@
+<%
+  const base = '/process/' + proc.pm_id;
+  const qs = (over) => {
+    const params = new URLSearchParams();
+    if ((over.q ?? filter.q)) params.set('q', over.q ?? filter.q);
+    if ((over.stream ?? filter.stream) === 'err') params.set('stream', 'err');
+    if (!(over.auto ?? auto)) params.set('auto', 'off');
+    const s = params.toString();
+    return base + (s ? '?' + s : '');
+  };
+%>
+<%- include('partials/head', { title: 'PM2 Dashboard - ' + proc.name, auto: auto }) %>
+<%- include('partials/topbar', { auto: auto, autoToggleUrl: qs({ auto: !auto }), flash: flash, flashError: flashError }) %>
+
+<main class="container">
+  <a class="muted backlink" href="/">← All processes</a>
+
+  <div class="prochead">
+    <h2><%= proc.name %></h2>
+    <span class="badge <%= proc.status %>"><%= proc.status %></span>
+    <% if (proc.pid) { %><span class="muted">PID <%= proc.pid %></span><% } %>
+    <div class="actions">
+      <form method="post" action="<%= base %>/action" onsubmit="return confirm('Restart <%= proc.name %>?')">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="cmd" value="restart">
+        <button class="btn primary" <%= proc.status === 'online' ? '' : 'disabled' %>>Restart</button>
+      </form>
+      <form method="post" action="<%= base %>/action">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="cmd" value="reload">
+        <button class="btn" <%= proc.status === 'online' ? '' : 'disabled' %>>Reload</button>
+      </form>
+      <% if (proc.status === 'online') { %>
+      <form method="post" action="<%= base %>/action" onsubmit="return confirm('Stop <%= proc.name %>?')">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="cmd" value="stop">
+        <button class="btn danger">Stop</button>
+      </form>
+      <% } else { %>
+      <form method="post" action="<%= base %>/action">
+        <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="cmd" value="start">
+        <button class="btn primary">Start</button>
+      </form>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">CPU</div><div class="v"><%= proc.cpu %>%</div></div>
+    <div class="stat"><div class="k">Memory</div><div class="v"><%= fmtBytes(proc.memory) %></div></div>
+    <div class="stat"><div class="k">Restarts</div><div class="v"><%= proc.restarts %></div></div>
+    <div class="stat"><div class="k">Uptime</div><div class="v"><%= fmtUptime(proc.uptimeMs) %></div></div>
+  </div>
+
+  <div class="logpanel">
+    <form class="logbar" method="get" action="<%= base %>">
+      <input name="q" value="<%= filter.q %>" placeholder="Filter logs… (press Enter)">
+      <% if (filter.stream === 'err') { %><input type="hidden" name="stream" value="err"><% } %>
+      <% if (!auto) { %><input type="hidden" name="auto" value="off"><% } %>
+      <a class="btn small <%= filter.stream === 'err' ? 'active' : '' %>" href="<%= qs({ stream: filter.stream === 'err' ? 'all' : 'err' }) %>">stderr only</a>
+      <% if (filter.q) { %><a class="btn small" href="<%= qs({ q: '' }) %>">Clear filter</a><% } %>
+      <span class="muted right"><%= logs.length %> lines<%= auto ? ' · refreshes every 5s' : '' %></span>
+    </form>
+    <div class="logs" id="logs">
+      <% if (logs.length === 0) { %>
+        <div class="empty">No log lines<%= filter.q ? ' matching "' + filter.q + '"' : '' %>.</div>
+      <% } %>
+      <% for (const l of logs) { %>
+        <div class="logline <%= l.src === 'err' || l.text.toLowerCase().includes('error') ? 'err' : (l.text.toLowerCase().includes('warn') ? 'warn' : '') %>"><span class="src"><%= l.src === 'err' ? 'ERR' : 'OUT' %></span><%= l.text %></div>
+      <% } %>
+    </div>
+  </div>
+</main>
+<script>
+  // Keep the newest lines visible after each server-rendered refresh.
+  var box = document.getElementById('logs');
+  if (box) box.scrollTop = box.scrollHeight;
+</script>
+</body>
+</html>

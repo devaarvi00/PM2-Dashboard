@@ -1,0 +1,11 @@
+<header>
+  <a class="brand" href="/">PM2 Dashboard <small>Express + EJS</small></a>
+  <nav>
+    <% if (typeof auto !== 'undefined') { %>
+      <a class="btn small" href="<%= autoToggleUrl %>"><%= auto ? '⏸ Auto-refresh: on' : '▶ Auto-refresh: off' %></a>
+    <% } %>
+    <a class="btn small" href="/logout">Sign out</a>
+  </nav>
+</header>
+<% if (typeof flash !== 'undefined' && flash) { %><div class="flash ok"><%= flash %></div><% } %>
+<% if (typeof flashError !== 'undefined' && flashError) { %><div class="flash err"><%= flashError %></div><% } %>

@@ -1,0 +1,15 @@
+<%- include('partials/head', { title: 'PM2 Dashboard - Sign in', auto: false }) %>
+<div class="center-wrap">
+  <form class="card" method="post" action="/login" autocomplete="off">
+    <h1>PM2 Dashboard</h1>
+    <p class="sub">Sign in with your administrator credentials.</p>
+    <label for="u">Username</label>
+    <input id="u" name="username" required autofocus>
+    <label for="p">Password</label>
+    <input id="p" name="password" type="password" required>
+    <button type="submit" class="btn primary full">Sign in</button>
+    <% if (error) { %><div class="flash err"><%= error %></div><% } %>
+  </form>
+</div>
+</body>
+</html>
